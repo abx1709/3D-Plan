@@ -194,6 +194,8 @@ function createDoor(x, y, w, h, orientation = "horizontal") {
     doorGeometry,
     new THREE.MeshStandardMaterial({
       color: 0x0000ff,
+      transparent: true,
+      opacity: 0.5,   // 👈 semi-transparent
       side: THREE.DoubleSide
     })
   );
@@ -202,11 +204,35 @@ function createDoor(x, y, w, h, orientation = "horizontal") {
   scene.add(door);
 }
 
+function createGlassWall(x, y, w, h, rot = 0) {
+  const pos = to3D(x + w/2, y + h/2);
+
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 2.5, h),
+    new THREE.MeshStandardMaterial({
+      color: 0x99ccff,
+      transparent: true,
+      opacity: 0.25,
+      roughness: 0.1,
+      metalness: 0.1
+    })
+  );
+
+  wall.position.set(pos.x, 1.25, pos.z);
+  wall.rotation.y = rot;
+
+  scene.add(wall);
+}
+
 // doors
 createDoor(11, 0, 2, 0.3, "horizontal");     // top
 createDoor(5, 2.65, 2, 0.4, "horizontal");
 createDoor(5, 11.8, 2, 0.3, "horizontal");   // bottom
 createDoor(0, 10, 0.2, 2, "vertical");
+
+createGlassWall(8, 3.4, 0.2, 8.2);   // vertical divider
+createGlassWall(1, 4, 4, 0.2);   // horizontal divider
+createGlassWall(8, 7.35, 4, 0.2);   // horizontal divider
 
 // ================= LABELS =================
 
