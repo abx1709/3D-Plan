@@ -59,9 +59,15 @@ scene.add(floor);
 function createWall(x, y, w, h) {
   const pos = to3D(x + w/2, y + h/2);
 
+  //  slightly thicker walls so they never disappear visually
+  const THICKNESS = 0.4;
+
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(w, 3, h),
-    new THREE.MeshStandardMaterial({ color: 0xffa500 })
+    new THREE.MeshStandardMaterial({
+      color: 0xffa500,
+      side: THREE.DoubleSide
+    })
   );
 
   wall.position.set(pos.x, 1.5, pos.z);
@@ -97,9 +103,44 @@ createWall(12.8, 0, 0.2, 3);
 function createTable(x, y, w, h) {
   const pos = to3D(x + w/2, y + h/2);
 
+  // 🎨 Create canvas texture
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+
+  canvas.width = 256;
+  canvas.height = 256;
+
+  // background (yellow)
+  ctx.fillStyle = '#ffff00';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // border (optional for clarity)
+  ctx.strokeStyle = 'black';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, canvas.width, canvas.height);
+
+  // text
+  ctx.fillStyle = 'black';
+  ctx.font = 'bold 28px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${w}ft x ${h}ft`, canvas.width/2, canvas.height/2);
+
+  const texture = new THREE.CanvasTexture(canvas);
+
+  // 🧱 Table with DIFFERENT materials per face
+  const materials = [
+    new THREE.MeshStandardMaterial({ color: 0xffff00 }), // right
+    new THREE.MeshStandardMaterial({ color: 0xffff00 }), // left
+    new THREE.MeshStandardMaterial({ map: texture }),    // top 👈 TEXT HERE
+    new THREE.MeshStandardMaterial({ color: 0xffff00 }), // bottom
+    new THREE.MeshStandardMaterial({ color: 0xffff00 }), // front
+    new THREE.MeshStandardMaterial({ color: 0xffff00 })  // back
+  ];
+
   const table = new THREE.Mesh(
     new THREE.BoxGeometry(w, 0.5, h),
-    new THREE.MeshStandardMaterial({ color: 0xffff00 })
+    materials
   );
 
   table.position.set(pos.x, 0.25, pos.z);
@@ -169,15 +210,15 @@ createDoor(0, 10, 0.2, 2, "vertical");
 
 // ================= LABELS =================
 
-function addLabel(text, x, y) {
+function addLabel(text, x, y, w=256) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
-  canvas.width = 256;
+  canvas.width = w;
   canvas.height = 64;
 
   ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, 256, 64);
+  ctx.fillRect(0, 0, w, 64);
 
   ctx.fillStyle = 'black';
   ctx.font = '20px Arial';
@@ -197,16 +238,10 @@ function addLabel(text, x, y) {
 }
 
 // room labels
-addLabel("RECEPTION", 9, -1);
-addLabel("MAIN AREA", 6, 6);
+addLabel("RECEPTION (8ft x 3ft)", 9, 1.7);
+addLabel("COMPUTER AREA (13ft x 12ft)*", 6, 8, 316);
 addLabel("PROPRIETOR'S CABIN", 6, 13.5);
-addLabel("MANAGER'S CABIN", -2, 10);
-
-// direction labels
-// addLabel("EAST", 6.5, -2);
-// addLabel("WEST", 6.5, 14);
-// addLabel("NORTH", -3, 6);
-// addLabel("SOUTH", 15, 6);
+addLabel("MANAGER'S CABIN", -2, 11  );
 
 // ================= ANIMATION =================
 
